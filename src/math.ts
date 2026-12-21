@@ -14,11 +14,6 @@ export function radToDeg(rad: number): number {
   return (rad * 180) / Math.PI
 }
 
-export interface SizeMapEntry {
-  size: string
-  scale: number
-}
-
 export function sizeScale(
   size: string,
   sizeMap: Record<string, number>,

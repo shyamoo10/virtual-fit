@@ -7,12 +7,13 @@ import type {
   FitMode,
   GarmentCategory,
 } from './types'
+import { defaultTheme, mergeTheme, darkTheme } from './types'
 
 export const version = '0.1.0'
 
 export function init(
   container: HTMLElement,
-  options: Omit<VirtualFitOptions, 'container'>
+  options: VirtualFitOptions
 ): VirtualFitInstance {
   void container
   void options
@@ -72,6 +73,14 @@ export function init(
   }
 }
 
+export const VirtualFit = {
+  init,
+  version,
+  defaultTheme,
+  mergeTheme,
+  darkTheme,
+}
+
 export type {
   VirtualFitOptions,
   OutfitItem,
@@ -81,4 +90,3 @@ export type {
   FitMode,
   GarmentCategory,
 }
-export { defaultTheme, mergeTheme, darkTheme } from './types'

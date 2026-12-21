@@ -45,7 +45,6 @@ export interface OutfitItem {
 }
 
 export interface VirtualFitOptions {
-  container: HTMLElement
   avatarUrl: string
   theme?: Partial<VirtualFitTheme>
   mode?: FitMode

@@ -36,12 +36,16 @@ export interface VirtualFitTheme {
   spacing: number
 }
 
+import type { SizeMap } from './fitting/sizeMap'
+
 export interface OutfitItem {
   id: string
+  name: string
   url: string
   category: GarmentCategory
   defaultColor?: string
   sizes?: string[]
+  sizeMap?: SizeMap
 }
 
 export interface VirtualFitOptions {
@@ -51,6 +55,9 @@ export interface VirtualFitOptions {
   sizes?: string[]
   colors?: { name: string; hex: string }[]
   autoRotate?: boolean
+  outfits?: OutfitItem[]
+  showUI?: boolean
+  bridge?: boolean
 }
 
 export type VirtualFitEvent =

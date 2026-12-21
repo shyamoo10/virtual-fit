@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Virtual Fit Demo</title>
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        font-family: var(--vf-font, system-ui, sans-serif);
+        background: var(--vf-bg, #f5f1ea);
+        color: var(--vf-text, #111827);
+        min-height: 100vh;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: var(--vf-space, 8px) 16px;
+        background: var(--vf-surface, #fff);
+        border-bottom: 1px solid var(--vf-border, #d1d5db);
+      }
+      .brand { font-weight: 700; font-size: 18px; letter-spacing: -0.5px; }
+      .theme-toggle {
+        background: var(--vf-primary, #6d28d9);
+        color: var(--vf-primaryText, #fff);
+        border: none;
+        border-radius: var(--vf-radius-control, 6px);
+        padding: 6px 12px;
+        font: inherit;
+        font-weight: 600;
+        font-size: 12px;
+        cursor: pointer;
+        min-height: 44px;
+      }
+      .theme-toggle:hover { opacity: 0.9; }
+      #viewer {
+        width: 100%;
+        max-width: 640px;
+        height: 720px;
+        margin: 24px auto;
+        display: block;
+      }
+      .hint {
+        max-width: 640px;
+        margin: 0 auto 24px;
+        padding: 0 16px;
+        color: var(--vf-text-muted, #4b5563);
+        font-size: 14px;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">Virtual Fit Demo</div>
+      <button type="button" class="theme-toggle" id="themeToggle">Switch to dark</button>
+    </header>
+    <p class="hint">Rotate the avatar · pick an outfit · change size and color · toggle theme</p>
+    <div id="viewer"></div>
+    <script type="module">
+      import { VirtualFit } from '../dist/virtual-fit.esm.js'
+
+      const container = document.getElementById('viewer')
+      if (!container) throw new Error('viewer missing')
+
+      const outfits = [
+        { id: 'jeans', name: 'Jeans', url: 'assets/jeans.glb', category: 'bottom', defaultColor: '#2B4A7A', sizes: ['26', '28', '30', '32', '34', '36', '38', '40'] },
+        { id: 'top', name: 'Top', url: 'assets/top.glb', category: 'top', defaultColor: '#6D28D9', sizes: ['S', 'M', 'L', 'XL'] },
+        { id: 'dress', name: 'Dress', url: 'assets/dress.glb', category: 'dress', defaultColor: '#DC143C', sizes: ['S', 'M', 'L', 'XL'] },
+      ]
+
+      let isDark = false
+
+      const instance = VirtualFit.init(container, {
+        avatarUrl: 'assets/avatar.glb',
+        outfits,
+        sizes: ['S', 'M', 'L', 'XL'],
+        colors: [
+          { name: 'Indigo', hex: '#6D28D9' },
+          { name: 'Black', hex: '#111827' },
+          { name: 'White', hex: '#F8FAFC' },
+          { name: 'Red', hex: '#DC143C' },
+        ],
+        autoRotate: true,
+        showUI: true,
+      })
+
+      instance.on('ready', () => console.log('[demo] avatar ready'))
+      instance.on('progress', (p) => console.log('[demo] progress', p))
+      instance.on('error', (e) => console.error('[demo] error', e))
+      instance.on('outfitChanged', (p) => console.log('[demo] outfit changed', p))
+      instance.on('sizeChanged', (p) => console.log('[demo] size changed', p))
+      instance.on('colorChanged', (p) => console.log('[demo] color changed', p))
+
+      // Load first outfit on ready
+      instance.on('ready', () => {
+        instance.loadOutfit(outfits[0])
+      })
+
+      // Theme toggle
+      const toggle = document.getElementById('themeToggle')
+      toggle.addEventListener('click', () => {
+        isDark = !isDark
+        instance.setTheme(
+          isDark
+            ? {
+                colors: {
+                  bg: '#0F172A',
+                  surface: '#1E293B',
+                  surfaceAlt: '#334155',
+                  border: '#475569',
+                  text: '#F8FAFC',
+                  textMuted: '#94A3B8',
+                },
+              }
+            : VirtualFit.defaultTheme.colors,
+          isDark ? 'dark' : 'light'
+        )
+        toggle.textContent = isDark ? 'Switch to light' : 'Switch to dark'
+      })
+    </script>
+  </body>
+</html>

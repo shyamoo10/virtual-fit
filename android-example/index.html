@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Virtual Fit Android WebView</title>
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
+      #viewer { width: 100%; height: 100%; display: block; }
+    </style>
+  </head>
+  <body>
+    <div id="viewer"></div>
+    <script>
+      // Load the IIFE bundle from the app's assets via WebViewAssetLoader.
+      // The bundle is copied into the app's assets/www/ directory.
+      import './virtual-fit.iife.js'
+
+      // Wait for the plugin to be available on window
+      function waitForVirtualFit() {
+        return new Promise((resolve) => {
+          if (window.VirtualFit) {
+            resolve(window.VirtualFit)
+            return
+          }
+          const check = () => {
+            if (window.VirtualFit) {
+              resolve(window.VirtualFit)
+            } else {
+              setTimeout(check, 50)
+            }
+          }
+          check()
+        })
+      }
+
+      waitForVirtualFit().then((VirtualFit) => {
+        const container = document.getElementById('viewer')
+        if (!container) return
+
+        // Expose the native bridge to JavaScript.
+        // The Android side implements window.AndroidBridge.postMessage and
+        // calls window.VirtualFitNative.dispatch(jsonString).
+        if (!window.AndroidBridge) {
+          console.warn('AndroidBridge not found - running in standalone mode')
+        }
+
+        const instance = VirtualFit.init(container, {
+          avatarUrl: 'file:///android_asset/www/assets/avatar.glb',
+          sizes: ['26', '28', '30', '32', '34', '36', '38', '40'],
+          colors: [
+            { name: 'Indigo', hex: '#6D28D9' },
+            { name: 'Black', hex: '#111827' },
+            { name: 'White', hex: '#F8FAFC' },
+          ],
+          outfits: [
+            { id: 'jeans', name: 'Jeans', url: 'file:///android_asset/www/assets/jeans.glb', category: 'bottom', defaultColor: '#2B4A7A', sizes: ['26', '28', '30', '32', '34', '36', '38', '40'] },
+            { id: 'top', name: 'Top', url: 'file:///android_asset/www/assets/top.glb', category: 'top', defaultColor: '#6D28D9', sizes: ['S', 'M', 'L', 'XL'] },
+          ],
+          autoRotate: true,
+          showUI: true,
+          bridge: true, // enable Android bridge forwarding
+        })
+
+        instance.on('ready', () => {
+          // Optionally notify Android that the plugin is ready
+          if (window.AndroidBridge) {
+            window.AndroidBridge.postMessage(JSON.stringify({ type: 'pluginReady' }))
+          }
+        })
+
+        instance.on('error', (e) => {
+          console.error('[VirtualFit]', e)
+        })
+
+        // Expose instance globally for debugging
+        window.__virtualFitInstance = instance
+      })
+    </script>
+  </body>
+</html>

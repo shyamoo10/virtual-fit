@@ -42,6 +42,7 @@ export interface OutfitItem {
   id: string
   name: string
   url: string
+  thumbnail?: string
   category: GarmentCategory
   defaultColor?: string
   sizes?: string[]

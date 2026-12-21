@@ -193,6 +193,26 @@ const CSS = `
   height: 72px;
   object-fit: cover;
   background: var(--vf-surfaceAlt);
+  display: block;
+}
+
+.vf-outfit-thumb-wrap {
+  width: 100%;
+  height: 72px;
+  position: relative;
+  overflow: hidden;
+}
+
+.vf-outfit-fallback {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  color: var(--vf-primaryText);
+  font: inherit;
+  font-weight: 700;
+  font-size: 16px;
 }
 
 .vf-outfit-name {

@@ -15,6 +15,16 @@ export function createOutfitPicker(props: OutfitPickerProps): HTMLElement {
 
   const cards: HTMLButtonElement[] = []
 
+  // Generate a deterministic fallback color from the item id
+  function fallbackColor(id: string): string {
+    let hash = 0
+    for (let i = 0; i < id.length; i++) {
+      hash = id.charCodeAt(i) + ((hash << 5) - hash)
+    }
+    const h = Math.abs(hash) % 360
+    return `hsl(${h}, 70%, 60%)`
+  }
+
   function refresh(): void {
     cards.forEach((card) => {
       const isSelected = card.dataset.id === selectedId
@@ -31,17 +41,33 @@ export function createOutfitPicker(props: OutfitPickerProps): HTMLElement {
     card.dataset.id = item.id
     card.setAttribute('aria-pressed', String(item.id === selectedId))
 
-    const thumb = document.createElement('img')
-    thumb.className = 'vf-outfit-thumb'
-    thumb.src = item.url
-    thumb.alt = item.name
-    thumb.loading = 'lazy'
+    const thumbWrap = document.createElement('div')
+    thumbWrap.className = 'vf-outfit-thumb-wrap'
+
+    const img = document.createElement('img')
+    img.className = 'vf-outfit-thumb'
+    img.src = item.thumbnail ?? item.url
+    img.alt = item.name
+    img.loading = 'lazy'
+
+    const fallback = document.createElement('div')
+    fallback.className = 'vf-outfit-fallback'
+    fallback.style.backgroundColor = fallbackColor(item.id)
+    fallback.textContent = item.name.charAt(0).toUpperCase()
+
+    img.onerror = () => {
+      img.style.display = 'none'
+      fallback.style.display = 'flex'
+    }
+
+    thumbWrap.appendChild(img)
+    thumbWrap.appendChild(fallback)
 
     const name = document.createElement('div')
     name.className = 'vf-outfit-name'
     name.textContent = item.name
 
-    card.appendChild(thumb)
+    card.appendChild(thumbWrap)
     card.appendChild(name)
     cards.push(card)
     container.appendChild(card)

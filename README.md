@@ -17,8 +17,11 @@ npm install three @bzead/virtual-fit
 cd packages/virtual-fit
 npm install
 npm run build        # typecheck + vite build (ESM + IIFE) + declarations
-npm run dev          # vite dev server (opens demo)
+npm run demo         # build, then start vite dev server
+npm run dev          # vite dev server only
 ```
+
+Open the demo at `http://localhost:5173/demo/index.html` (or the URL shown by vite).
 
 Outputs:
 

@@ -1,0 +1,29 @@
+{
+  "name": "@bzead/virtual-fit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Standalone 3D virtual try-on plugin (Three.js, framework-agnostic)",
+  "main": "dist/virtual-fit.iife.js",
+  "module": "dist/virtual-fit.esm.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/virtual-fit.esm.js",
+      "default": "./dist/virtual-fit.iife.js"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build",
+    "dev": "vite"
+  },
+  "dependencies": {
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "typescript": "^5.9.0",
+    "vite": "^8.4.0"
+  }
+}
